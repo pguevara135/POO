@@ -52,7 +52,7 @@ def cadastrar_usuario() -> bool:
     print("\nCADASTRO DE USUÁRIO")
     
     # Leitura e Validacao
-    nome = input("Digite o nome do usuário: ").strip()
+    nome = input("Digite o nome do usuário: ").strip().capitalize()
     if not nome:
         print("Nome não pode ser vazio.")
         # return False
@@ -115,14 +115,14 @@ def listar_usuarios() -> list:
 
 def atualizar_usuario() -> bool:
     #? Listar usuarios cadastrados
-    print("\nATUALIZAÇÃO DE USUÁRIO")
+    print("\nATUALIZAÇÃO DADOS CADASTRAIS")
     
     listar_usuarios()
     
     #? Perguntar o ID de atualização
     atualizar_usuario = input("Digite o código do usuário que deseja atualizar: ").strip()
     if not atualizar_usuario.isdigit():
-        print("Código inválido. Digite um número inteiro.")
+        print("[ERRO] Código inválido. Digite um número inteiro.")
         return False
     
     #? Buscar se o nome da pessoa existe
@@ -131,7 +131,7 @@ def atualizar_usuario() -> bool:
     try:
         with sqlite3.connect(caminho_banco) as db:
             cursor = db.cursor()
-            cursor.execute('SELECT nome, altura FROM pessoas WHERE cod = ?', (vcod,))
+            cursor.execute('SELECT nome, altura FROM pessoas WHERE cod = ?;', (vcod,))
             pessoa = cursor.fetchone()
             
             if not pessoa:
@@ -149,19 +149,21 @@ def atualizar_usuario() -> bool:
                 return False
             
             if novo_dado == "1":
-                novo_nome = input("Digite o novo nome: ").strip()
-                if not novo_nome:
-                    print("Nome não pode ser vazio.")
-                    return False
+                novo_nome = input(f"Digite o novo nome para {vnome}: ").strip().capitalize()
+                if not novo_nome or novo_nome == vnome:
+                    novo_nome = vnome
+                    print(f"O nome {vnome} não será alterado.")
+                    return True
                 cursor.execute('UPDATE pessoas SET nome = ? WHERE cod = ?', (novo_nome, vcod))
                 print(F"\nUsuário {vnome} atualizado com sucesso para {novo_nome}.")
                 return True
                
             else:
-                nova_altura = input("Digite a nova altura: ").strip().replace(",", ".")
+                nova_altura = input(f"Digite a nova altura para {valtura}: ").strip().replace(",", ".")
                 if not nova_altura:
-                    print("Altura não pode ser vazia.")
-                    return False
+                    nova_altura = valtura
+                    print(f"A altura {valtura:.2f} mt não será alterada.")
+                    return True
                 try:
                     nova_altura = float(nova_altura)
                     if nova_altura <= 0.30 or nova_altura >= 3.00:
